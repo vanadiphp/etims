@@ -19,9 +19,14 @@ use Vanadi\Etims\Support\FiscalResult;
 it('keeps the move posted when OSCU rejects the sale', function (): void {
     $this->app->instance(EtimsClient::class, new class implements EtimsClient
     {
-        public function submitSale(FiscalPayload $payload): FiscalResult
+        public function submitSale(FiscalPayload $payload, \Vanadi\Etims\Support\OscuCredentials $credentials): FiscalResult
         {
             return FiscalResult::fail('KRA rejected: sandbox offline', ['resultCd' => '999']);
+        }
+
+        public function initializeDevice(string $tin, string $bhfId, string $deviceSerial): \Vanadi\Etims\Support\DeviceInitResult
+        {
+            return \Vanadi\Etims\Support\DeviceInitResult::fail('unused');
         }
     });
 

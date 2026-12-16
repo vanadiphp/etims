@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Vanadi\Etims\Clients;
 
+use Vanadi\Etims\Support\DeviceInitResult;
 use Vanadi\Etims\Support\FiscalPayload;
 use Vanadi\Etims\Support\FiscalResult;
+use Vanadi\Etims\Support\OscuCredentials;
 
 final class MockEtimsClient implements EtimsClient
 {
-    public function submitSale(FiscalPayload $payload): FiscalResult
+    public function submitSale(FiscalPayload $payload, OscuCredentials $credentials): FiscalResult
     {
         $cu = 'CU'.str_pad($payload->traderInvoiceNo, 8, '0', STR_PAD_LEFT);
         $receipt = 'R'.$payload->traderInvoiceNo;
@@ -25,6 +27,19 @@ final class MockEtimsClient implements EtimsClient
         return FiscalResult::ok($cu, $receipt, $signature, $internal, $qr, [
             'driver' => 'mock',
             'invcNo' => $payload->traderInvoiceNo,
+            'tin' => $credentials->tin,
         ]);
+    }
+
+    public function initializeDevice(string $tin, string $bhfId, string $deviceSerial): DeviceInitResult
+    {
+        return DeviceInitResult::ok(
+            cmcKey: 'mock-cmc-'.substr(hash('sha256', $tin.$bhfId.$deviceSerial), 0, 24),
+            sdcId: 'MOCKSDC001',
+            mrcNo: 'MOCKMRC001',
+            tradeName: 'Mock Trader',
+            branchName: 'HQ',
+            raw: ['driver' => 'mock', 'dvcSrlNo' => $deviceSerial],
+        );
     }
 }

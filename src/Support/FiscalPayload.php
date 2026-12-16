@@ -22,5 +22,8 @@ final class FiscalPayload
         public readonly string $amountTotal,
         public readonly array $items,
         public readonly string $currency = 'KES',
+        public readonly int $originalInvoiceNo = 0,
+        public readonly string $paymentTypeCode = '01',
+        public readonly ?string $refundReasonCode = null,
     ) {}
 }

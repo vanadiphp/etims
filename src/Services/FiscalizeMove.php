@@ -13,6 +13,7 @@ use Vanadi\Etims\Enums\SubmissionStatus;
 use Vanadi\Etims\Jobs\SubmitEtimsSubmissionJob;
 use Vanadi\Etims\Models\EtimsSequence;
 use Vanadi\Etims\Models\EtimsSubmission;
+use Vanadi\Etims\Support\OscuCredentials;
 
 /**
  * Soft-fail fiscalization: posting the move never rolls back if KRA fails.
@@ -54,12 +55,13 @@ final class FiscalizeMove
         return DB::transaction(function () use ($submission): EtimsSubmission {
             $submission = EtimsSubmission::query()->whereKey($submission->id)->lockForUpdate()->firstOrFail();
             $move = Move::query()->whereKey($submission->move_id)->lockForUpdate()->firstOrFail();
-            $move->load(['company', 'partner', 'lines.taxes', 'lines.product']);
+            $move->load(['company', 'partner', 'lines.taxes', 'lines.product', 'reversedEntry']);
 
             $branch = $move->company->etims_branch_id ?: '00';
             $invcNo = $submission->invc_no ?: EtimsSequence::allocate($move->company, $branch);
 
             $payload = $this->payloads->fromMove($move, (int) $invcNo);
+            $credentials = $this->credentialsFor($move);
 
             $submission->forceFill([
                 'status' => SubmissionStatus::Processing,
@@ -70,6 +72,7 @@ final class FiscalizeMove
                     'sellerPin' => $payload->sellerPin,
                     'amountTotal' => $payload->amountTotal,
                     'items' => $payload->items,
+                    'receiptType' => $payload->receiptType,
                 ],
             ])->save();
 
@@ -79,7 +82,7 @@ final class FiscalizeMove
             ])->save();
 
             try {
-                $result = $this->client->submitSale($payload);
+                $result = $this->client->submitSale($payload, $credentials);
             } catch (\Throwable $e) {
                 return $this->fail($submission, $move, $e->getMessage());
             }
@@ -107,6 +110,22 @@ final class FiscalizeMove
 
             return $submission->refresh();
         });
+    }
+
+    private function credentialsFor(Move $move): OscuCredentials
+    {
+        $company = $move->company;
+        $tin = $company->kra_pin ?? throw new RuntimeException('Company KRA PIN is required for eTIMS.');
+        $cmc = $company->etims_cmc_key
+            ?: (string) config('vanadi-etims.cmc_key', '');
+
+        return new OscuCredentials(
+            tin: $tin,
+            bhfId: $company->etims_branch_id ?: '00',
+            cmcKey: $cmc,
+            sdcId: $company->etims_sdc_id,
+            deviceSerial: $company->etims_device_serial,
+        );
     }
 
     private function ensureSubmission(Move $move): EtimsSubmission
