@@ -1,0 +1,77 @@
+{
+    "name": "vanadiphp/etims",
+    "description": "Vanadi Kenya eTIMS OSCU fiscalization — outbox, soft-fail submit, SCU receipt fields on account moves.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "vanadi",
+        "vanadiphp",
+        "etims",
+        "kra",
+        "kenya",
+        "oscu",
+        "invoice",
+        "filament",
+        "laravel"
+    ],
+    "homepage": "https://github.com/vanadiphp/etims",
+    "authors": [
+        {
+            "name": "Sam Maosa",
+            "email": "maosa.sam@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "vanadiphp/account": "*@dev",
+        "vanadiphp/l10n-ke": "*@dev"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.12|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../account",
+            "options": { "symlink": true }
+        },
+        {
+            "type": "path",
+            "url": "../l10n-ke",
+            "options": { "symlink": true }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Vanadi\\Etims\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Vanadi\\Etims\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Vanadi\\Etims\\EtimsServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
