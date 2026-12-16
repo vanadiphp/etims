@@ -13,6 +13,7 @@ use Vanadi\Etims\Clients\LiveEtimsClient;
 use Vanadi\Etims\Clients\MockEtimsClient;
 use Vanadi\Etims\Commands\ImportPurchasesCommand;
 use Vanadi\Etims\Commands\RetryFailedSubmissionsCommand;
+use Vanadi\Etims\Commands\SyncCodeListsCommand;
 use Vanadi\Etims\Commands\SyncItemClassificationsCommand;
 use Vanadi\Etims\Listeners\FiscalizePostedMove;
 
@@ -27,6 +28,7 @@ class EtimsServiceProvider extends PackageServiceProvider
             ->hasCommands([
                 RetryFailedSubmissionsCommand::class,
                 SyncItemClassificationsCommand::class,
+                SyncCodeListsCommand::class,
                 ImportPurchasesCommand::class,
             ])
             ->discoversMigrations();

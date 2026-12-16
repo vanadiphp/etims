@@ -133,6 +133,31 @@ final class LiveEtimsClient implements EtimsClient
         });
     }
 
+    public function selectCodeList(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+    {
+        return $this->postAuthenticated('selectCodeList', $credentials, [
+            'tin' => $credentials->tin,
+            'bhfId' => $credentials->bhfId,
+            'lastReqDt' => $lastReqDt,
+        ], static function (array $raw): array {
+            $list = is_array($raw['data']['clsList'] ?? null) ? $raw['data']['clsList'] : [];
+
+            return ['successful' => true, 'classes' => array_values($list), 'raw' => $raw];
+        });
+    }
+
+    public function saveBranchCustomer(array $customer, OscuCredentials $credentials): array
+    {
+        $body = array_merge([
+            'tin' => $credentials->tin,
+            'bhfId' => $credentials->bhfId,
+        ], $customer);
+
+        return $this->postAuthenticated('saveBhfCustomer', $credentials, $body, static function (array $raw): array {
+            return ['successful' => true, 'raw' => $raw];
+        });
+    }
+
     /**
      * @param  callable(array<string, mixed>): array<string, mixed>  $onSuccess
      * @return array<string, mixed>

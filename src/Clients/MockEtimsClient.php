@@ -107,4 +107,53 @@ final class MockEtimsClient implements EtimsClient
             'raw' => ['driver' => 'mock', 'resultCd' => '000'],
         ];
     }
+
+    public function selectCodeList(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+    {
+        return [
+            'successful' => true,
+            'classes' => [
+                [
+                    'cdCls' => '04',
+                    'cdClsNm' => 'Taxation Type',
+                    'dtlList' => [
+                        ['cd' => 'A', 'cdNm' => 'A-Exempt', 'srtOrd' => 1, 'useYn' => 'Y'],
+                        ['cd' => 'B', 'cdNm' => 'B-16%', 'srtOrd' => 2, 'useYn' => 'Y'],
+                        ['cd' => 'C', 'cdNm' => 'C-Zero', 'srtOrd' => 3, 'useYn' => 'Y'],
+                        ['cd' => 'D', 'cdNm' => 'D-NonVAT', 'srtOrd' => 4, 'useYn' => 'Y'],
+                        ['cd' => 'E', 'cdNm' => 'E-8%', 'srtOrd' => 5, 'useYn' => 'Y'],
+                    ],
+                ],
+                [
+                    'cdCls' => '10',
+                    'cdClsNm' => 'Payment Method',
+                    'dtlList' => [
+                        ['cd' => '01', 'cdNm' => 'Cash', 'srtOrd' => 1, 'useYn' => 'Y'],
+                        ['cd' => '02', 'cdNm' => 'Credit', 'srtOrd' => 2, 'useYn' => 'Y'],
+                    ],
+                ],
+                [
+                    'cdCls' => '16',
+                    'cdClsNm' => 'Credit Note Reason',
+                    'dtlList' => [
+                        ['cd' => '01', 'cdNm' => 'Missing Quantity', 'srtOrd' => 1, 'useYn' => 'Y'],
+                        ['cd' => '02', 'cdNm' => 'Missing Item', 'srtOrd' => 2, 'useYn' => 'Y'],
+                        ['cd' => '03', 'cdNm' => 'Damaged', 'srtOrd' => 3, 'useYn' => 'Y'],
+                        ['cd' => '04', 'cdNm' => 'Warranty', 'srtOrd' => 4, 'useYn' => 'Y'],
+                        ['cd' => '05', 'cdNm' => 'Wrong PIN', 'srtOrd' => 5, 'useYn' => 'Y'],
+                        ['cd' => '06', 'cdNm' => 'Wrong Amount', 'srtOrd' => 6, 'useYn' => 'Y'],
+                    ],
+                ],
+            ],
+            'raw' => ['driver' => 'mock', 'resultCd' => '000'],
+        ];
+    }
+
+    public function saveBranchCustomer(array $customer, OscuCredentials $credentials): array
+    {
+        return [
+            'successful' => true,
+            'raw' => ['driver' => 'mock', 'resultCd' => '000', 'custTin' => $customer['custTin'] ?? null],
+        ];
+    }
 }

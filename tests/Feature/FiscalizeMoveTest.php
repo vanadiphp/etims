@@ -33,7 +33,12 @@ it('soft-fails never and signs a posted invoice via mock OSCU', function (): voi
         'sale_tax_id' => $company->default_sale_tax_id,
         'income_account_id' => $company->income_account_id,
     ]);
-    $product->forceFill(['etims_item_cd' => 'KE1NTXU0000001'])->save();
+    $product->forceFill([
+        'etims_item_cd' => 'KE1NTXU0000001',
+        'etims_item_cls_cd' => '5059690800',
+        'etims_pkg_unit_cd' => 'NT',
+        'etims_qty_unit_cd' => 'U',
+    ])->save();
 
     $invoice = app(PostMoveService::class)->post(
         app(InvoiceFactory::class)->draft($company, $partner->fresh(), [
@@ -80,6 +85,10 @@ it('allocates sequential invc numbers per branch', function (): void {
         'sale_tax_id' => $company->default_sale_tax_id,
         'income_account_id' => $company->income_account_id,
     ]);
+    $product->forceFill([
+        'etims_item_cd' => 'KE1NTXU0000001',
+        'etims_item_cls_cd' => '5059690800',
+    ])->save();
 
     $fiscalize = app(FiscalizeMove::class);
     $factory = app(InvoiceFactory::class);

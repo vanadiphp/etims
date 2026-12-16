@@ -6,6 +6,7 @@ namespace Vanadi\Etims\Services;
 
 use Vanadi\Account\Enums\MoveType;
 use Vanadi\Account\Models\Company;
+use Vanadi\Account\Models\Move;
 use Vanadi\Account\Models\Partner;
 use Vanadi\Account\Models\Product;
 use Vanadi\Account\Services\InvoiceFactory;
@@ -36,7 +37,15 @@ final class PurchaseImportService
         }
 
         $draftIds = [];
+        $skipped = 0;
         foreach ($result['sales'] as $sale) {
+            $ref = 'eTIMS '.$sale['spplrTin'].'/'.$sale['spplrInvcNo'];
+            if (Move::query()->where('company_id', $company->id)->where('ref', $ref)->exists()) {
+                $skipped++;
+
+                continue;
+            }
+
             $partner = $this->resolvePartner($company, $sale);
             $lines = [];
             foreach ($sale['itemList'] ?? [] as $item) {
@@ -58,13 +67,11 @@ final class PurchaseImportService
                 : null;
 
             $move = $this->invoices->draft($company, $partner, $lines, MoveType::InInvoice, date: $date);
-            $move->forceFill([
-                'ref' => 'eTIMS '.$sale['spplrTin'].'/'.$sale['spplrInvcNo'],
-            ])->save();
+            $move->forceFill(['ref' => $ref])->save();
             $draftIds[] = $move->id;
         }
 
-        return ['imported' => count($draftIds), 'drafts' => $draftIds];
+        return ['imported' => count($draftIds), 'drafts' => $draftIds, 'skipped' => $skipped];
     }
 
     /**

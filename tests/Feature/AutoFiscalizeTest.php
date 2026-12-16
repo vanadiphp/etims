@@ -29,6 +29,10 @@ it('auto-fiscalizes posted customer invoices when enabled', function (): void {
         'sale_tax_id' => $company->default_sale_tax_id,
         'income_account_id' => $company->income_account_id,
     ]);
+    $product->forceFill([
+        'etims_item_cd' => 'KE1NTXU0000001',
+        'etims_item_cls_cd' => '5059690800',
+    ])->save();
 
     $posted = app(PostMoveService::class)->post(
         app(InvoiceFactory::class)->draft($company, $partner, [

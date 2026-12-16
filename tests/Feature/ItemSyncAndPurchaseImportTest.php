@@ -66,4 +66,8 @@ it('imports purchase sales as draft vendor bills', function (): void {
     expect($move->move_type)->toBe(MoveType::InInvoice)
         ->and($move->state->value)->toBe('draft')
         ->and($move->ref)->toContain('eTIMS');
+
+    $again = app(PurchaseImportService::class)->importDraftBills($company->fresh());
+    expect($again['imported'])->toBe(0)
+        ->and($again['skipped'])->toBe(1);
 });

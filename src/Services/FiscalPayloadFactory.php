@@ -13,9 +13,15 @@ use Vanadi\Etims\Support\FiscalPayload;
 
 final class FiscalPayloadFactory
 {
+    public function __construct(
+        private readonly CatalogueGate $gate = new CatalogueGate,
+    ) {}
+
     public function fromMove(Move $move, int $invcNo): FiscalPayload
     {
         $move->loadMissing(['company', 'partner', 'lines.taxes', 'lines.product', 'reversedEntry']);
+
+        $this->gate->assertReady($move);
 
         $company = $move->company;
         $pin = $company->kra_pin ?? throw new RuntimeException('Company KRA PIN is required for eTIMS.');
@@ -34,10 +40,13 @@ final class FiscalPayloadFactory
             $tot = Money::round((string) $line->price_total);
             $taxAmt = Money::round(Money::sub($tot, $taxbl));
 
+            // Prefer recomputed tot = taxbl + tax for OSCU arithmetic.
+            $tot = Money::round(Money::add($taxbl, $taxAmt));
+
             $items[] = [
                 'itemSeq' => $seq++,
-                'itemCd' => $product?->etims_item_cd ?: ('ITEM'.$line->product_id),
-                'itemClsCd' => $product?->etims_item_cls_cd ?: '99000000',
+                'itemCd' => (string) $product?->etims_item_cd,
+                'itemClsCd' => (string) ($product?->etims_item_cls_cd ?: throw new RuntimeException('itemClsCd required')),
                 'itemNm' => $line->name ?: $product?->name,
                 'pkgUnitCd' => $product?->etims_pkg_unit_cd ?: 'NT',
                 'pkg' => 1,
@@ -53,9 +62,25 @@ final class FiscalPayloadFactory
             ];
         }
 
+        $items = $this->gate->normalizeItemAmounts($items);
+
         $orgInvc = 0;
-        if ($move->move_type === MoveType::OutRefund && $move->reversedEntry?->etims_invc_no) {
-            $orgInvc = (int) $move->reversedEntry->etims_invc_no;
+        if ($move->move_type === MoveType::OutRefund) {
+            $orgInvc = (int) ($move->reversedEntry?->etims_invc_no
+                ?? $move->etims_org_invc_no
+                ?? 0);
+            if ($orgInvc <= 0 && config('vanadi-etims.require_org_invc_on_refund', true)) {
+                throw new RuntimeException('Credit note requires original eTIMS invc number (orgInvcNo).');
+            }
+        }
+
+        $amountUntaxed = '0';
+        $amountTax = '0';
+        $amountTotal = '0';
+        foreach ($items as $item) {
+            $amountUntaxed = Money::add($amountUntaxed, (string) $item['taxblAmt']);
+            $amountTax = Money::add($amountTax, (string) $item['taxAmt']);
+            $amountTotal = Money::add($amountTotal, (string) $item['totAmt']);
         }
 
         return new FiscalPayload(
@@ -66,14 +91,14 @@ final class FiscalPayloadFactory
             buyerName: $move->partner?->name ?? 'Cash Customer',
             receiptType: $move->move_type === MoveType::OutRefund ? 'R' : 'S',
             salesDate: ($move->invoice_date ?? $move->date)->format('Y-m-d'),
-            amountUntaxed: Money::round((string) $move->amount_untaxed),
-            amountTax: Money::round((string) $move->amount_tax),
-            amountTotal: Money::round((string) $move->amount_total),
+            amountUntaxed: Money::round($amountUntaxed),
+            amountTax: Money::round($amountTax),
+            amountTotal: Money::round($amountTotal),
             items: $items,
             currency: $move->currency,
             originalInvoiceNo: $orgInvc,
             refundReasonCode: $move->move_type === MoveType::OutRefund
-                ? (string) config('vanadi-etims.refund_reason_code', '01')
+                ? (string) ($move->etims_refund_reason ?? config('vanadi-etims.refund_reason_code', '01'))
                 : null,
         );
     }

@@ -27,6 +27,18 @@ return [
 
     'refund_reason_code' => env('VANADI_ETIMS_REFUND_REASON', '01'),
 
+    /*
+    | When true, fiscalize refuses moves whose products lack item/class codes.
+    */
+    'require_synced_items' => env('VANADI_ETIMS_REQUIRE_SYNCED_ITEMS', true),
+
+    /*
+    | When true, also require products.etims_synced_at (saveItem completed).
+    */
+    'require_item_synced_at' => env('VANADI_ETIMS_REQUIRE_ITEM_SYNCED_AT', false),
+
+    'require_org_invc_on_refund' => env('VANADI_ETIMS_REQUIRE_ORG_INVC', true),
+
     'http' => [
         'base_url' => env('VANADI_ETIMS_BASE_URL', 'https://etims-api-sbx.kra.go.ke/etims-api'),
         'timeout' => (int) env('VANADI_ETIMS_TIMEOUT', 30),
