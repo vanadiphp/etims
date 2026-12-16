@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Vanadi\Etims;
 
+use Illuminate\Support\Facades\Event;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Vanadi\Account\Events\MovePosted;
 use Vanadi\Etims\Clients\EtimsClient;
 use Vanadi\Etims\Clients\LiveEtimsClient;
 use Vanadi\Etims\Clients\MockEtimsClient;
+use Vanadi\Etims\Commands\ImportPurchasesCommand;
+use Vanadi\Etims\Commands\RetryFailedSubmissionsCommand;
+use Vanadi\Etims\Commands\SyncItemClassificationsCommand;
+use Vanadi\Etims\Listeners\FiscalizePostedMove;
 
 class EtimsServiceProvider extends PackageServiceProvider
 {
@@ -18,6 +24,11 @@ class EtimsServiceProvider extends PackageServiceProvider
             ->name('vanadi-etims')
             ->hasConfigFile('vanadi-etims')
             ->hasViews()
+            ->hasCommands([
+                RetryFailedSubmissionsCommand::class,
+                SyncItemClassificationsCommand::class,
+                ImportPurchasesCommand::class,
+            ])
             ->discoversMigrations();
     }
 
@@ -29,5 +40,10 @@ class EtimsServiceProvider extends PackageServiceProvider
                 default => $app->make(MockEtimsClient::class),
             };
         });
+    }
+
+    public function packageBooted(): void
+    {
+        Event::listen(MovePosted::class, FiscalizePostedMove::class);
     }
 }

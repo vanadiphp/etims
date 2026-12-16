@@ -14,6 +14,12 @@ return [
     'queue' => env('VANADI_ETIMS_QUEUE', true),
 
     /*
+    | When true, FiscalizePostedMove listens for Vanadi\Account\Events\MovePosted
+    | and enqueues OSCU submit for customer invoices/refunds.
+    */
+    'auto_fiscalize' => env('VANADI_ETIMS_AUTO_FISCALIZE', false),
+
+    /*
     | Optional fallback CMC key when company.etims_cmc_key is empty.
     | Prefer storing the key on the company after device init.
     */

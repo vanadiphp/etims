@@ -7,6 +7,7 @@ namespace Vanadi\Etims;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Vanadi\Etims\Filament\Resources\EtimsSubmissions\EtimsSubmissionResource;
+use Vanadi\Etims\Filament\Resources\ItemClassifications\ItemClassificationResource;
 
 class EtimsPlugin implements Plugin
 {
@@ -24,6 +25,7 @@ class EtimsPlugin implements Plugin
     {
         $panel->resources([
             EtimsSubmissionResource::class,
+            ItemClassificationResource::class,
         ]);
     }
 

@@ -42,4 +42,69 @@ final class MockEtimsClient implements EtimsClient
             raw: ['driver' => 'mock', 'dvcSrlNo' => $deviceSerial],
         );
     }
+
+    public function saveItem(array $item, OscuCredentials $credentials): array
+    {
+        return [
+            'successful' => true,
+            'raw' => ['driver' => 'mock', 'resultCd' => '000', 'itemCd' => $item['itemCd'] ?? null],
+        ];
+    }
+
+    public function selectItemClassifications(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+    {
+        return [
+            'successful' => true,
+            'items' => [
+                [
+                    'itemClsCd' => '5059690800',
+                    'itemClsNm' => 'Mock classification',
+                    'itemClsLvl' => 5,
+                    'taxTyCd' => 'B',
+                    'useYn' => 'Y',
+                ],
+                [
+                    'itemClsCd' => '99000000',
+                    'itemClsNm' => 'General / other',
+                    'itemClsLvl' => 3,
+                    'taxTyCd' => null,
+                    'useYn' => 'Y',
+                ],
+            ],
+            'raw' => ['driver' => 'mock', 'resultCd' => '000'],
+        ];
+    }
+
+    public function selectPurchaseSales(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+    {
+        return [
+            'successful' => true,
+            'sales' => [
+                [
+                    'spplrTin' => 'P059999999Z',
+                    'spplrNm' => 'Mock Supplier',
+                    'spplrBhfId' => '00',
+                    'spplrInvcNo' => 1,
+                    'rcptTyCd' => 'S',
+                    'salesDt' => '20260701',
+                    'totAmt' => 1160,
+                    'totTaxblAmt' => 1000,
+                    'totTaxAmt' => 160,
+                    'itemList' => [
+                        [
+                            'itemSeq' => 1,
+                            'itemNm' => 'Mock purchased item',
+                            'qty' => 1,
+                            'prc' => 1000,
+                            'taxblAmt' => 1000,
+                            'taxAmt' => 160,
+                            'totAmt' => 1160,
+                            'taxTyCd' => 'B',
+                        ],
+                    ],
+                ],
+            ],
+            'raw' => ['driver' => 'mock', 'resultCd' => '000'],
+        ];
+    }
 }

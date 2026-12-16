@@ -28,6 +28,21 @@ it('keeps the move posted when OSCU rejects the sale', function (): void {
         {
             return \Vanadi\Etims\Support\DeviceInitResult::fail('unused');
         }
+
+        public function saveItem(array $item, \Vanadi\Etims\Support\OscuCredentials $credentials): array
+        {
+            return ['successful' => false, 'raw' => []];
+        }
+
+        public function selectItemClassifications(\Vanadi\Etims\Support\OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+        {
+            return ['successful' => false, 'items' => [], 'raw' => []];
+        }
+
+        public function selectPurchaseSales(\Vanadi\Etims\Support\OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+        {
+            return ['successful' => false, 'sales' => [], 'raw' => []];
+        }
     });
 
     [$company, $partner, $product] = seededKeCompany();

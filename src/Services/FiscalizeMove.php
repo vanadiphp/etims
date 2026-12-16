@@ -13,7 +13,7 @@ use Vanadi\Etims\Enums\SubmissionStatus;
 use Vanadi\Etims\Jobs\SubmitEtimsSubmissionJob;
 use Vanadi\Etims\Models\EtimsSequence;
 use Vanadi\Etims\Models\EtimsSubmission;
-use Vanadi\Etims\Support\OscuCredentials;
+use Vanadi\Etims\Support\CredentialsResolver;
 
 /**
  * Soft-fail fiscalization: posting the move never rolls back if KRA fails.
@@ -23,6 +23,7 @@ final class FiscalizeMove
     public function __construct(
         private readonly EtimsClient $client,
         private readonly FiscalPayloadFactory $payloads,
+        private readonly CredentialsResolver $credentials = new CredentialsResolver,
     ) {}
 
     public function queue(Move $move): ?EtimsSubmission
@@ -61,7 +62,7 @@ final class FiscalizeMove
             $invcNo = $submission->invc_no ?: EtimsSequence::allocate($move->company, $branch);
 
             $payload = $this->payloads->fromMove($move, (int) $invcNo);
-            $credentials = $this->credentialsFor($move);
+            $credentials = $this->credentials->forCompany($move->company);
 
             $submission->forceFill([
                 'status' => SubmissionStatus::Processing,
@@ -110,22 +111,6 @@ final class FiscalizeMove
 
             return $submission->refresh();
         });
-    }
-
-    private function credentialsFor(Move $move): OscuCredentials
-    {
-        $company = $move->company;
-        $tin = $company->kra_pin ?? throw new RuntimeException('Company KRA PIN is required for eTIMS.');
-        $cmc = $company->etims_cmc_key
-            ?: (string) config('vanadi-etims.cmc_key', '');
-
-        return new OscuCredentials(
-            tin: $tin,
-            bhfId: $company->etims_branch_id ?: '00',
-            cmcKey: $cmc,
-            sdcId: $company->etims_sdc_id,
-            deviceSerial: $company->etims_device_serial,
-        );
     }
 
     private function ensureSubmission(Move $move): EtimsSubmission

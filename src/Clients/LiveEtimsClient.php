@@ -95,6 +95,84 @@ final class LiveEtimsClient implements EtimsClient
         );
     }
 
+    public function saveItem(array $item, OscuCredentials $credentials): array
+    {
+        $body = array_merge([
+            'tin' => $credentials->tin,
+            'bhfId' => $credentials->bhfId,
+        ], $item);
+
+        return $this->postAuthenticated('saveItem', $credentials, $body, static function (array $raw): array {
+            return ['successful' => true, 'raw' => $raw];
+        });
+    }
+
+    public function selectItemClassifications(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+    {
+        return $this->postAuthenticated('selectItemClsList', $credentials, [
+            'tin' => $credentials->tin,
+            'bhfId' => $credentials->bhfId,
+            'lastReqDt' => $lastReqDt,
+        ], static function (array $raw): array {
+            $list = is_array($raw['data']['itemClsList'] ?? null) ? $raw['data']['itemClsList'] : [];
+
+            return ['successful' => true, 'items' => array_values($list), 'raw' => $raw];
+        });
+    }
+
+    public function selectPurchaseSales(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+    {
+        return $this->postAuthenticated('selectTrnsPurchaseSalesList', $credentials, [
+            'tin' => $credentials->tin,
+            'bhfId' => $credentials->bhfId,
+            'lastReqDt' => $lastReqDt,
+        ], static function (array $raw): array {
+            $list = is_array($raw['data']['saleList'] ?? null) ? $raw['data']['saleList'] : [];
+
+            return ['successful' => true, 'sales' => array_values($list), 'raw' => $raw];
+        });
+    }
+
+    /**
+     * @param  callable(array<string, mixed>): array<string, mixed>  $onSuccess
+     * @return array<string, mixed>
+     */
+    private function postAuthenticated(string $path, OscuCredentials $credentials, array $body, callable $onSuccess): array
+    {
+        if ($credentials->cmcKey === '') {
+            return ['successful' => false, 'error' => 'cmcKey missing', 'items' => [], 'sales' => [], 'raw' => []];
+        }
+
+        $response = $this->http()
+            ->withHeaders([
+                'tin' => $credentials->tin,
+                'bhfId' => $credentials->bhfId,
+                'cmcKey' => $credentials->cmcKey,
+            ])
+            ->post($this->url($path), $body);
+
+        $raw = $response->json() ?? ['http_status' => $response->status(), 'body' => $response->body()];
+        if (! is_array($raw)) {
+            $raw = ['body' => $raw];
+        }
+
+        if (! $response->successful()) {
+            return ['successful' => false, 'error' => 'OSCU HTTP '.$response->status(), 'items' => [], 'sales' => [], 'raw' => $raw];
+        }
+
+        if ((string) ($raw['resultCd'] ?? '') !== '000') {
+            return [
+                'successful' => false,
+                'error' => (string) ($raw['resultMsg'] ?? 'OSCU error'),
+                'items' => [],
+                'sales' => [],
+                'raw' => $raw,
+            ];
+        }
+
+        return $onSuccess($raw);
+    }
+
     private function http(): \Illuminate\Http\Client\PendingRequest
     {
         return Http::baseUrl(rtrim((string) config('vanadi-etims.http.base_url'), '/'))

@@ -35,7 +35,17 @@ Signed moves expose: `etims_cu_invoice_no`, `etims_receipt_no`, `etims_signature
 
 Receipt partial: `@include('vanadi-etims::receipt', ['move' => $move])`.
 
-Filament: `EtimsPlugin` registers the Submissions outbox resource (view + retry).
+Filament: Submissions outbox + Item classifications (sync from KRA).
+
+Artisan:
+
+```bash
+php artisan vanadi-etims:sync-classifications {company}
+php artisan vanadi-etims:import-purchases {company}
+php artisan vanadi-etims:retry-failed --due
+```
+
+Set `VANADI_ETIMS_AUTO_FISCALIZE=true` to enqueue OSCU on `MovePosted`.
 
 ## Develop
 
