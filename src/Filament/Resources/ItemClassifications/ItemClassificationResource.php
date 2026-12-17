@@ -14,6 +14,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 use Vanadi\Etims\Filament\Resources\ItemClassifications\Pages\ListItemClassifications;
 use Vanadi\Etims\Models\EtimsItemClassification;
+use Vanadi\Filament\Support\NavigationGate;
 
 class ItemClassificationResource extends Resource
 {
@@ -28,6 +29,26 @@ class ItemClassificationResource extends Resource
     protected static ?string $navigationLabel = 'Item classifications';
 
     protected static ?string $modelLabel = 'item classification';
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        if (class_exists(NavigationGate::class)
+            && ! NavigationGate::allows('etims')) {
+            return false;
+        }
+
+        return parent::shouldRegisterNavigation();
+    }
+
+    public static function canAccess(): bool
+    {
+        if (class_exists(NavigationGate::class)
+            && ! NavigationGate::allows('etims')) {
+            return false;
+        }
+
+        return parent::canAccess();
+    }
 
     public static function form(Schema $schema): Schema
     {
