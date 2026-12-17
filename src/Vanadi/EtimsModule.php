@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Vanadi\Etims\Vanadi;
 
+use Vanadi\Account\Vanadi\AccountModule;
 use Vanadi\Etims\EtimsPlugin;
 use Vanadi\Etims\Filament\Resources\EtimsSubmissions\EtimsSubmissionResource;
 use Vanadi\Etims\Filament\Resources\ItemClassifications\ItemClassificationResource;
-use Vanadi\Filament\Contracts\VanadiModule;
 
-final class EtimsModule implements VanadiModule
+/** @see AccountModule */
+final class EtimsModule
 {
     public function id(): string
     {
@@ -21,16 +22,25 @@ final class EtimsModule implements VanadiModule
         return 'Kenya eTIMS';
     }
 
+    /**
+     * @return list<string>
+     */
     public function dependsOn(): array
     {
         return ['account', 'l10n-ke'];
     }
 
+    /**
+     * @return array<string, array<string, mixed>>
+     */
     public function panels(): array
     {
         return [];
     }
 
+    /**
+     * @return list<object>
+     */
     public function pluginsFor(string $panelId): array
     {
         if ($panelId !== 'accounting') {
@@ -40,6 +50,9 @@ final class EtimsModule implements VanadiModule
         return [EtimsPlugin::make()];
     }
 
+    /**
+     * @return list<class-string>
+     */
     public function resources(): array
     {
         return [
