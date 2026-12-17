@@ -34,7 +34,8 @@ class EtimsServiceProvider extends PackageServiceProvider
                 SyncCodeListsCommand::class,
                 ImportPurchasesCommand::class,
             ])
-            ->discoversMigrations();
+            ->discoversMigrations()
+            ->runsMigrations();
     }
 
     public function packageRegistered(): void
