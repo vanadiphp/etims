@@ -28,10 +28,12 @@
         "vanadiphp/l10n-ke": "*@dev"
     },
     "require-dev": {
-        "laravel/pint": "^1.18",
+        "larastan/larastan": "*",
+        "laravel/pint": "^1.33",
         "orchestra/testbench": "^9.12|^10.0|^11.0",
         "pestphp/pest": "^3.0|^4.0",
-        "pestphp/pest-plugin-laravel": "^3.0|^4.0"
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0",
+        "phpstan/extension-installer": "*"
     },
     "repositories": [
         {
@@ -69,7 +71,8 @@
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "pestphp/pest-plugin": true
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
         }
     },
     "minimum-stability": "dev",

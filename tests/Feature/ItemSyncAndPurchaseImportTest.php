@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Vanadi\Account\Enums\MoveType;
 use Vanadi\Account\Models\Company;
+use Vanadi\Account\Models\Move;
 use Vanadi\Account\Models\Product;
 use Vanadi\Account\Services\ChartInstaller;
 use Vanadi\Etims\Models\EtimsItemClassification;
@@ -62,7 +63,7 @@ it('imports purchase sales as draft vendor bills', function (): void {
     expect($result['imported'])->toBe(1)
         ->and($result['drafts'])->toHaveCount(1);
 
-    $move = \Vanadi\Account\Models\Move::query()->findOrFail($result['drafts'][0]);
+    $move = Move::query()->findOrFail($result['drafts'][0]);
     expect($move->move_type)->toBe(MoveType::InInvoice)
         ->and($move->state->value)->toBe('draft')
         ->and($move->ref)->toContain('eTIMS');

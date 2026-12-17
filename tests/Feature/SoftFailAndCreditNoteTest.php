@@ -12,43 +12,45 @@ use Vanadi\Etims\Clients\EtimsClient;
 use Vanadi\Etims\Enums\SubmissionStatus;
 use Vanadi\Etims\Services\FiscalizeMove;
 use Vanadi\Etims\Services\FiscalPayloadFactory;
+use Vanadi\Etims\Support\DeviceInitResult;
 use Vanadi\Etims\Support\FiscalPayload;
 use Vanadi\Etims\Support\FiscalResult;
+use Vanadi\Etims\Support\OscuCredentials;
 
 it('keeps the move posted when OSCU rejects the sale', function (): void {
     $this->app->instance(EtimsClient::class, new class implements EtimsClient
     {
-        public function submitSale(FiscalPayload $payload, \Vanadi\Etims\Support\OscuCredentials $credentials): FiscalResult
+        public function submitSale(FiscalPayload $payload, OscuCredentials $credentials): FiscalResult
         {
             return FiscalResult::fail('KRA rejected: sandbox offline', ['resultCd' => '999']);
         }
 
-        public function initializeDevice(string $tin, string $bhfId, string $deviceSerial): \Vanadi\Etims\Support\DeviceInitResult
+        public function initializeDevice(string $tin, string $bhfId, string $deviceSerial): DeviceInitResult
         {
-            return \Vanadi\Etims\Support\DeviceInitResult::fail('unused');
+            return DeviceInitResult::fail('unused');
         }
 
-        public function saveItem(array $item, \Vanadi\Etims\Support\OscuCredentials $credentials): array
+        public function saveItem(array $item, OscuCredentials $credentials): array
         {
             return ['successful' => false, 'raw' => []];
         }
 
-        public function selectItemClassifications(\Vanadi\Etims\Support\OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+        public function selectItemClassifications(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
         {
             return ['successful' => false, 'items' => [], 'raw' => []];
         }
 
-        public function selectPurchaseSales(\Vanadi\Etims\Support\OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+        public function selectPurchaseSales(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
         {
             return ['successful' => false, 'sales' => [], 'raw' => []];
         }
 
-        public function selectCodeList(\Vanadi\Etims\Support\OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
+        public function selectCodeList(OscuCredentials $credentials, string $lastReqDt = '20160101000000'): array
         {
             return ['successful' => false, 'classes' => [], 'raw' => []];
         }
 
-        public function saveBranchCustomer(array $customer, \Vanadi\Etims\Support\OscuCredentials $credentials): array
+        public function saveBranchCustomer(array $customer, OscuCredentials $credentials): array
         {
             return ['successful' => false, 'raw' => []];
         }

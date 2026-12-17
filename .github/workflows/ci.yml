@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4", "8.5"]
+
+    steps:
+      - name: Checkout etims
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: etims
+
+      - name: Checkout account (path dep)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vanadiphp/account
+          path: account
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Checkout l10n-ke (path dep)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vanadiphp/l10n-ke
+          path: l10n-ke
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, curl, dom, fileinfo, intl, libxml, mbstring, pcntl, pdo, pdo_sqlite, sqlite, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        working-directory: etims
+        run: composer update --prefer-dist --no-interaction --no-progress --no-ansi
+
+      - name: Run tests
+        working-directory: etims
+        run: vendor/bin/pest --ci
+
+  coverage:
+    name: Coverage · PHP 8.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout etims
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: etims
+
+      - name: Checkout account (path dep)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vanadiphp/account
+          path: account
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Checkout l10n-ke (path dep)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vanadiphp/l10n-ke
+          path: l10n-ke
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.4"
+          extensions: bcmath, curl, dom, fileinfo, intl, libxml, mbstring, pcntl, pdo, pdo_sqlite, sqlite, zip
+          coverage: pcov
+          ini-values: pcov.directory=src
+          tools: composer:v2
+
+      - name: Install dependencies
+        working-directory: etims
+        run: composer update --prefer-dist --no-interaction --no-progress --no-ansi
+
+      - name: Run tests with coverage
+        working-directory: etims
+        run: |
+          mkdir -p build/logs
+          vendor/bin/pest --coverage --coverage-clover=build/logs/clover.xml
+
+      - name: Assert 100% line coverage of domain src/
+        working-directory: etims
+        run: php bin/assert-coverage.php build/logs/clover.xml
+
+  static:
+    name: Pint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout etims
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: etims
+
+      - name: Checkout account (path dep)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vanadiphp/account
+          path: account
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Checkout l10n-ke (path dep)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vanadiphp/l10n-ke
+          path: l10n-ke
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.4"
+          extensions: bcmath, curl, dom, fileinfo, intl, libxml, mbstring, pcntl, pdo, pdo_sqlite, sqlite, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        working-directory: etims
+        run: composer update --prefer-dist --no-interaction --no-progress --no-ansi
+
+      - name: Run Pint
+        working-directory: etims
+        run: vendor/bin/pint --test

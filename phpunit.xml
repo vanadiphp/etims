@@ -2,15 +2,28 @@
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
-         colors="true">
+         colors="true"
+         cacheDirectory=".phpunit.cache">
     <testsuites>
         <testsuite name="Vanadi Etims">
             <directory>tests</directory>
         </testsuite>
     </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">./src</directory>
+        </include>
+        <exclude>
+            <directory suffix=".php">./src/Filament</directory>
+            <directory suffix=".php">./src/Models</directory>
+        </exclude>
+    </source>
     <php>
+        <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:2fl+KtvkdphvQyE8rQfFkJ5n9qK8mYl3p0sVtWxYzAb="/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="VANADI_ETIMS_DRIVER" value="mock"/>
     </php>
 </phpunit>

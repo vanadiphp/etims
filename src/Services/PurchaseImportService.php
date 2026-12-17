@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vanadi\Etims\Services;
 
+use Illuminate\Support\Facades\Schema;
 use Vanadi\Account\Enums\MoveType;
 use Vanadi\Account\Models\Company;
 use Vanadi\Account\Models\Move;
@@ -83,7 +84,7 @@ final class PurchaseImportService
         $name = (string) ($sale['spplrNm'] ?? 'eTIMS Supplier');
 
         $query = Partner::query()->where('company_id', $company->id);
-        if ($tin !== '' && \Illuminate\Support\Facades\Schema::hasColumn((new Partner)->getTable(), 'kra_pin')) {
+        if ($tin !== '' && Schema::hasColumn((new Partner)->getTable(), 'kra_pin')) {
             $existing = (clone $query)->where('kra_pin', $tin)->first();
             if ($existing) {
                 return $existing;
@@ -97,7 +98,7 @@ final class PurchaseImportService
             'is_customer' => false,
         ]);
 
-        if ($tin !== '' && \Illuminate\Support\Facades\Schema::hasColumn($partner->getTable(), 'kra_pin')) {
+        if ($tin !== '' && Schema::hasColumn($partner->getTable(), 'kra_pin')) {
             $partner->forceFill(['kra_pin' => $tin])->save();
         }
 
@@ -117,7 +118,7 @@ final class PurchaseImportService
                 ->where('company_id', $company->id)
                 ->where(function ($q) use ($code): void {
                     $q->where('default_code', $code);
-                    if (\Illuminate\Support\Facades\Schema::hasColumn((new Product)->getTable(), 'etims_item_cd')) {
+                    if (Schema::hasColumn((new Product)->getTable(), 'etims_item_cd')) {
                         $q->orWhere('etims_item_cd', $code);
                     }
                 })
@@ -138,7 +139,7 @@ final class PurchaseImportService
             'active' => true,
         ]);
 
-        if ($code && \Illuminate\Support\Facades\Schema::hasColumn($product->getTable(), 'etims_item_cd')) {
+        if ($code && Schema::hasColumn($product->getTable(), 'etims_item_cd')) {
             $product->forceFill(['etims_item_cd' => $code])->save();
         }
 

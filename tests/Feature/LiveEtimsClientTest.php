@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Http;
 use Vanadi\Account\Models\Company;
+use Vanadi\Etims\Clients\EtimsClient;
 use Vanadi\Etims\Clients\LiveEtimsClient;
 use Vanadi\Etims\Services\DeviceInitService;
 use Vanadi\Etims\Support\FiscalPayload;
@@ -26,7 +27,7 @@ it('initialises a device via selectInitOsdcInfo and stores cmcKey', function ():
         ]),
     ]);
 
-    $this->app->instance(\Vanadi\Etims\Clients\EtimsClient::class, new LiveEtimsClient);
+    $this->app->instance(EtimsClient::class, new LiveEtimsClient);
 
     $company = Company::query()->create([
         'name' => 'Nairobi Traders',

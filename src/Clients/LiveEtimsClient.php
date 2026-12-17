@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vanadi\Etims\Clients;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Vanadi\Etims\Support\DeviceInitResult;
 use Vanadi\Etims\Support\FiscalPayload;
@@ -198,7 +199,7 @@ final class LiveEtimsClient implements EtimsClient
         return $onSuccess($raw);
     }
 
-    private function http(): \Illuminate\Http\Client\PendingRequest
+    private function http(): PendingRequest
     {
         return Http::baseUrl(rtrim((string) config('vanadi-etims.http.base_url'), '/'))
             ->timeout((int) config('vanadi-etims.http.timeout', 30))

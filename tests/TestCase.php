@@ -6,6 +6,7 @@ namespace Vanadi\Etims\Tests;
 
 use Orchestra\Testbench\TestCase as Orchestra;
 use Vanadi\Account\AccountServiceProvider;
+use Vanadi\Account\Charts\GenericChartTemplate;
 use Vanadi\Etims\EtimsServiceProvider;
 use Vanadi\L10nKe\L10nKeServiceProvider;
 
@@ -38,7 +39,7 @@ abstract class TestCase extends Orchestra
             'prefix' => '',
         ]);
         $app['config']->set('vanadi-account.chart_templates', [
-            \Vanadi\Account\Charts\GenericChartTemplate::class,
+            GenericChartTemplate::class,
         ]);
         $app['config']->set('vanadi-etims.driver', 'mock');
         $app['config']->set('vanadi-etims.queue', false);

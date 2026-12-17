@@ -1,23 +1,33 @@
-# vanadiphp/etims
+# Vanadi eTIMS
 
-Vanadi **Kenya eTIMS** fiscalization for posted `vanadiphp/account` moves.
+Kenya **eTIMS** fiscalization for posted [`vanadiphp/account`](https://github.com/vanadiphp/account) moves — soft-fail OSCU outbox, catalogue gate, purchases, and a **VSCU driver stub**.
 
-- Depends on `vanadiphp/account` + `vanadiphp/l10n-ke`
-- Soft-fail outbox (`EtimsSubmission`) — books stay posted if KRA fails
-- Per-branch sequential `etims_invc_no`
-- Mock OSCU driver by default; live HTTP is a scaffold
+[![CI](https://img.shields.io/github/actions/workflow/status/vanadiphp/etims/ci.yml?branch=main&label=CI&style=for-the-badge&logo=github&labelColor=1e2340)](https://github.com/vanadiphp/etims/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-100%25%20domain-brightgreen?style=for-the-badge&labelColor=1e2340)](https://github.com/vanadiphp/etims/actions/workflows/ci.yml)
+[![PHP Version](https://img.shields.io/badge/PHP-%5E8.3-777BB4?style=for-the-badge&logo=php&logoColor=white&labelColor=1e2340)](composer.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5b5bf0?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=1e2340)](LICENSE.md)
 
-## Config
+![Vanadi eTIMS](docs/images/thumbnail.jpg)
 
-```env
-VANADI_ETIMS_DRIVER=mock   # mock | live | vscu (stub — not certified)
+Depends on `vanadiphp/account` + [`vanadiphp/l10n-ke`](https://github.com/vanadiphp/l10n-ke).
+
+## Drivers
+
+```dotenv
+VANADI_ETIMS_DRIVER=mock   # CI default
+# VANADI_ETIMS_DRIVER=live  # OSCU HTTP — TIS cert path
+# VANADI_ETIMS_DRIVER=vscu  # LocalSigner stub — NOT certified
 VANADI_ETIMS_BASE_URL=https://etims-api-sbx.kra.go.ke/etims-api
 VANADI_ETIMS_QUEUE=true
+VANADI_ETIMS_AUTO_FISCALIZE=false
+VANADI_ETIMS_REQUIRE_SYNCED_ITEMS=true
 ```
 
-Drivers: **mock** (CI), **live** (OSCU HTTP — cert path), **vscu** (local `LocalSigner` stub; see [`docs/VSCU.md`](docs/VSCU.md)).
-
-Store PIN / branch / device serial / CMC key on the company (Filament: **Init eTIMS device** calls `selectInitOsdcInfo`).
+| Driver | Behaviour |
+|--------|-----------|
+| `mock` | Deterministic CU data, no HTTP |
+| `live` | OSCU HTTP (`selectInitOsdcInfo`, `saveTrnsSalesOsdc`, …) |
+| `vscu` | `LocalSigner` / `StubLocalSigner` — see [`docs/VSCU.md`](docs/VSCU.md) |
 
 ## Flow
 
@@ -31,32 +41,44 @@ $posted = app(PostMoveService::class)->post($draftInvoice);
 app(FiscalizeMove::class)->queue($posted); // sync when vanadi-etims.queue=false
 ```
 
-Live driver posts to `saveTrnsSalesOsdc` with `tin` / `bhfId` / `cmcKey` headers.
-
-Signed moves expose: `etims_cu_invoice_no`, `etims_receipt_no`, `etims_signature`, `etims_internal_data`, `etims_qr`.
-
 Receipt partial: `@include('vanadi-etims::receipt', ['move' => $move])`.
 
-Filament: Submissions outbox + Item classifications (sync from KRA).
-
-Artisan:
+### Artisan
 
 ```bash
 php artisan vanadi-etims:sync-classifications {company}
+php artisan vanadi-etims:sync-code-lists {company}
 php artisan vanadi-etims:import-purchases {company}
 php artisan vanadi-etims:retry-failed --due
 ```
 
-Set `VANADI_ETIMS_AUTO_FISCALIZE=true` to enqueue OSCU on `MovePosted`.
+Sandbox runbook: [`docs/OSCU_SANDBOX.md`](docs/OSCU_SANDBOX.md).
 
-## Develop
+## Filament
+
+`EtimsPlugin`: Submissions outbox + Item classifications.
+
+## CI note
+
+Private sibling checkouts require org secret **`GH_PAT`** with `contents:read` on `vanadiphp/account` and `vanadiphp/l10n-ke`.
+
+## Testing
 
 ```bash
-cd ~/Projects/vanadiphp/etims
-composer install
 vendor/bin/pest
+vendor/bin/pint --test
 ```
+
+Domain `src/` (excluding Filament) must stay at **100%** line coverage in CI.
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Never commit CMC keys or production PINs.
 
 ## License
 
 MIT
+
+## Funding
+
+[GitHub Sponsors](https://github.com/sponsors/coolsam726)
