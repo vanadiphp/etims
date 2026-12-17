@@ -10,10 +10,12 @@ Vanadi **Kenya eTIMS** fiscalization for posted `vanadiphp/account` moves.
 ## Config
 
 ```env
-VANADI_ETIMS_DRIVER=mock   # or live
+VANADI_ETIMS_DRIVER=mock   # mock | live | vscu (stub — not certified)
 VANADI_ETIMS_BASE_URL=https://etims-api-sbx.kra.go.ke/etims-api
 VANADI_ETIMS_QUEUE=true
 ```
+
+Drivers: **mock** (CI), **live** (OSCU HTTP — cert path), **vscu** (local `LocalSigner` stub; see [`docs/VSCU.md`](docs/VSCU.md)).
 
 Store PIN / branch / device serial / CMC key on the company (Filament: **Init eTIMS device** calls `selectInitOsdcInfo`).
 

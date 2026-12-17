@@ -6,8 +6,9 @@ return [
     'enabled' => env('VANADI_ETIMS_ENABLED', true),
 
     /*
-    | mock — never calls KRA; returns deterministic CU data
+    | mock — never calls KRA; returns deterministic CU data (CI default)
     | live — HTTP OSCU (selectInitOsdcInfo + saveTrnsSalesOsdc)
+    | vscu — local signer stub (StubLocalSigner); NOT a certified VSCU — see docs/VSCU.md
     */
     'driver' => env('VANADI_ETIMS_DRIVER', 'mock'),
 
