@@ -19,6 +19,8 @@ use Vanadi\Etims\Commands\SyncItemClassificationsCommand;
 use Vanadi\Etims\Contracts\LocalSigner;
 use Vanadi\Etims\Listeners\FiscalizePostedMove;
 use Vanadi\Etims\Support\StubLocalSigner;
+use Vanadi\Etims\Vanadi\EtimsModule;
+use Vanadi\Filament\Events\RegisterVanadiModules;
 
 class EtimsServiceProvider extends PackageServiceProvider
 {
@@ -34,7 +36,8 @@ class EtimsServiceProvider extends PackageServiceProvider
                 SyncCodeListsCommand::class,
                 ImportPurchasesCommand::class,
             ])
-            ->discoversMigrations();
+            ->discoversMigrations()
+            ->runsMigrations();
     }
 
     public function packageRegistered(): void
@@ -48,6 +51,15 @@ class EtimsServiceProvider extends PackageServiceProvider
                 default => $app->make(MockEtimsClient::class),
             };
         });
+
+        if (class_exists(RegisterVanadiModules::class)) {
+            Event::listen(
+                RegisterVanadiModules::class,
+                function (RegisterVanadiModules $event): void {
+                    $event->registry->register(new EtimsModule);
+                },
+            );
+        }
     }
 
     public function packageBooted(): void

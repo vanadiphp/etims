@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Vanadi\Etims\Support;
 
-use RuntimeException;
 use Vanadi\Account\Models\Company;
 
 final class CredentialsResolver
 {
     public function forCompany(Company $company): OscuCredentials
     {
-        $tin = $company->kra_pin ?? throw new RuntimeException('Company KRA PIN is required for eTIMS.');
+        $tin = $company->kra_pin ?: throw MissingEtimsCredentialsException::kraPin();
         $cmc = $company->etims_cmc_key ?: (string) config('vanadi-etims.cmc_key', '');
 
         return new OscuCredentials(

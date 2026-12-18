@@ -8,6 +8,7 @@ use Vanadi\Account\Models\Company;
 use Vanadi\Etims\Clients\EtimsClient;
 use Vanadi\Etims\Models\EtimsCodeList;
 use Vanadi\Etims\Support\CredentialsResolver;
+use Vanadi\Etims\Support\MissingEtimsCredentialsException;
 
 final class CodeListSyncService
 {
@@ -21,7 +22,13 @@ final class CodeListSyncService
      */
     public function sync(Company $company, string $lastReqDt = '20160101000000'): array
     {
-        $result = $this->client->selectCodeList($this->credentials->forCompany($company), $lastReqDt);
+        try {
+            $creds = $this->credentials->forCompany($company);
+        } catch (MissingEtimsCredentialsException $e) {
+            return ['synced' => 0, 'error' => $e->getMessage()];
+        }
+
+        $result = $this->client->selectCodeList($creds, $lastReqDt);
         if (! ($result['successful'] ?? false)) {
             return ['synced' => 0, 'error' => $result['error'] ?? 'Code list sync failed'];
         }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Vanadi\Etims\Services;
 
-use RuntimeException;
 use Vanadi\Account\Models\Company;
 use Vanadi\Etims\Clients\EtimsClient;
 use Vanadi\Etims\Support\DeviceInitResult;
+use Vanadi\Etims\Support\MissingEtimsCredentialsException;
 
 final class DeviceInitService
 {
@@ -17,13 +17,19 @@ final class DeviceInitService
 
     public function initialize(Company $company, ?string $deviceSerial = null): DeviceInitResult
     {
-        $tin = $company->kra_pin ?? throw new RuntimeException('Company KRA PIN is required.');
-        $bhfId = $company->etims_branch_id ?: '00';
-        $serial = $deviceSerial
-            ?: $company->etims_device_serial
-            ?: throw new RuntimeException('Device serial (dvcSrlNo) is required for OSCU init.');
+        if (blank($company->kra_pin)) {
+            return DeviceInitResult::fail(MissingEtimsCredentialsException::kraPin()->getMessage());
+        }
 
-        $result = $this->client->initializeDevice($tin, $bhfId, $serial);
+        $tin = (string) $company->kra_pin;
+        $bhfId = $company->etims_branch_id ?: '00';
+        $serial = $deviceSerial ?: $company->etims_device_serial;
+
+        if (blank($serial)) {
+            return DeviceInitResult::fail(MissingEtimsCredentialsException::deviceSerial()->getMessage());
+        }
+
+        $result = $this->client->initializeDevice($tin, $bhfId, (string) $serial);
 
         if ($result->successful) {
             $company->forceFill([

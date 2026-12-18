@@ -201,12 +201,14 @@ it('binds the live driver and covers remaining service guards', function (): voi
     app(ChartInstaller::class)->install($company, 'ke');
     $company->refresh();
 
-    expect(fn () => app(DeviceInitService::class)->initialize($company))
-        ->toThrow(RuntimeException::class, 'KRA PIN');
+    $missingPin = app(DeviceInitService::class)->initialize($company);
+    expect($missingPin->successful)->toBeFalse()
+        ->and($missingPin->error)->toContain('KRA PIN');
 
     $company->forceFill(['kra_pin' => 'P051234567A'])->save();
-    expect(fn () => app(DeviceInitService::class)->initialize($company->fresh()))
-        ->toThrow(RuntimeException::class, 'Device serial');
+    $missingSerial = app(DeviceInitService::class)->initialize($company->fresh());
+    expect($missingSerial->successful)->toBeFalse()
+        ->and($missingSerial->error)->toContain('Device serial');
 
     config(['vanadi-etims.enabled' => false]);
     $partner = Partner::query()->create(['company_id' => $company->id, 'name' => 'B', 'is_customer' => true]);

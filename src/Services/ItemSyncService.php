@@ -9,6 +9,7 @@ use Vanadi\Account\Models\Product;
 use Vanadi\Etims\Clients\EtimsClient;
 use Vanadi\Etims\Models\EtimsItemClassification;
 use Vanadi\Etims\Support\CredentialsResolver;
+use Vanadi\Etims\Support\MissingEtimsCredentialsException;
 
 final class ItemSyncService
 {
@@ -24,7 +25,12 @@ final class ItemSyncService
      */
     public function syncClassifications(Company $company, string $lastReqDt = '20160101000000'): array
     {
-        $creds = $this->credentials->forCompany($company);
+        try {
+            $creds = $this->credentials->forCompany($company);
+        } catch (MissingEtimsCredentialsException $e) {
+            return ['synced' => 0, 'error' => $e->getMessage()];
+        }
+
         $result = $this->client->selectItemClassifications($creds, $lastReqDt);
 
         if (! ($result['successful'] ?? false)) {
@@ -65,7 +71,12 @@ final class ItemSyncService
     {
         $product->loadMissing('company', 'saleTax');
         $company = $product->company;
-        $creds = $this->credentials->forCompany($company);
+
+        try {
+            $creds = $this->credentials->forCompany($company);
+        } catch (MissingEtimsCredentialsException $e) {
+            return ['successful' => false, 'error' => $e->getMessage()];
+        }
 
         $itemCd = $product->etims_item_cd ?: ('KE1NTXU'.str_pad((string) $product->id, 7, '0', STR_PAD_LEFT));
         $payload = [

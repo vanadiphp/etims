@@ -25,6 +25,7 @@ use Vanadi\Etims\Filament\Resources\EtimsSubmissions\Pages\ListEtimsSubmissions;
 use Vanadi\Etims\Filament\Resources\EtimsSubmissions\Pages\ViewEtimsSubmission;
 use Vanadi\Etims\Models\EtimsSubmission;
 use Vanadi\Etims\Services\FiscalizeMove;
+use Vanadi\Filament\Support\NavigationGate;
 
 class EtimsSubmissionResource extends Resource
 {
@@ -39,6 +40,26 @@ class EtimsSubmissionResource extends Resource
     protected static ?string $navigationLabel = 'Submissions';
 
     protected static ?string $modelLabel = 'eTIMS submission';
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        if (class_exists(NavigationGate::class)
+            && ! NavigationGate::allows('etims')) {
+            return false;
+        }
+
+        return parent::shouldRegisterNavigation();
+    }
+
+    public static function canAccess(): bool
+    {
+        if (class_exists(NavigationGate::class)
+            && ! NavigationGate::allows('etims')) {
+            return false;
+        }
+
+        return parent::canAccess();
+    }
 
     public static function form(Schema $schema): Schema
     {
