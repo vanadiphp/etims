@@ -7,6 +7,15 @@ use Vanadi\Account\Services\ChartInstaller;
 use Vanadi\Etims\Models\EtimsCodeList;
 use Vanadi\Etims\Services\CodeListSyncService;
 
+it('returns a soft error when syncing code lists without a KRA PIN', function (): void {
+    $company = Company::query()->create(['name' => 'No PIN', 'currency' => 'KES']);
+
+    $result = app(CodeListSyncService::class)->sync($company);
+
+    expect($result['synced'])->toBe(0)
+        ->and($result['error'] ?? null)->toContain('KRA PIN');
+});
+
 it('syncs code lists from mock OSCU into the database', function (): void {
     $company = Company::query()->create(['name' => 'Codes', 'currency' => 'KES']);
     app(ChartInstaller::class)->install($company, 'ke');

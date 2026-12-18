@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Vanadi\Account\Models\Company;
 use Vanadi\Etims\Support\CredentialsResolver;
+use Vanadi\Etims\Support\MissingEtimsCredentialsException;
 use Vanadi\Etims\Support\OscuCredentials;
 
 it('resolves OSCU credentials from company fields and config fallback', function (): void {
@@ -46,4 +47,4 @@ it('requires company KRA PIN', function (): void {
     $company = Company::query()->create(['name' => 'No PIN', 'currency' => 'KES']);
 
     app(CredentialsResolver::class)->forCompany($company);
-})->throws(RuntimeException::class, 'Company KRA PIN is required for eTIMS.');
+})->throws(MissingEtimsCredentialsException::class, 'Company KRA PIN is required for eTIMS');

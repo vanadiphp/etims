@@ -11,6 +11,8 @@ it('exposes a stable filament plugin id', function (): void {
 
 it('registers etims filament resources on the panel', function (): void {
     $panel = Mockery::mock(Panel::class);
+    $panel->shouldReceive('navigationGroups')->once()->andReturnSelf();
+    $panel->shouldReceive('pages')->once()->andReturnSelf();
     $panel->shouldReceive('resources')->once()->andReturnSelf();
 
     EtimsPlugin::make()->register($panel);

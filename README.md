@@ -56,7 +56,9 @@ Sandbox runbook: [`docs/OSCU_SANDBOX.md`](docs/OSCU_SANDBOX.md).
 
 ## Filament
 
-`EtimsPlugin`: Submissions outbox + Item classifications.
+`EtimsPlugin`: **Company settings** (KRA PIN / device init), Submissions outbox, and Item classifications.
+
+Sync from KRA soft-fails with a notification and link when the company PIN is missing — use **eTIMS → Company settings** (also linked from the classifications/submissions banners and the accounting health widget).
 
 ## CI note
 

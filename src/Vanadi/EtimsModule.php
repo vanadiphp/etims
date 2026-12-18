@@ -22,6 +22,29 @@ final class EtimsModule
         return 'Kenya eTIMS';
     }
 
+    public function description(): string
+    {
+        return 'KRA eTIMS fiscalization, item classifications, and submission outbox.';
+    }
+
+    public function icon(): string
+    {
+        return 'heroicon-o-qr-code';
+    }
+
+    public function color(): string
+    {
+        return '#F1511B';
+    }
+
+    /**
+     * Optional logo URL for the Apps card (overrides icon when set).
+     */
+    public function logo(): ?string
+    {
+        return null;
+    }
+
     /**
      * @return list<string>
      */
